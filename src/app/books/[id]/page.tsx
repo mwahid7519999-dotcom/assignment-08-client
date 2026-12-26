@@ -22,16 +22,15 @@ function BookDetailsContent() {
   const router = useRouter();
 
   const [book, setBook] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedId, setLoadedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [borrowing, setBorrowing] = useState(false);
+
+  const loading = loadedId !== id;
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
-
-    setLoading(true);
-    setError(null);
 
     (async () => {
       try {
@@ -44,15 +43,18 @@ function BookDetailsContent() {
           throw new Error(data?.message || `Failed to load (${res.status})`);
         }
 
-        if (!cancelled) setBook(data);
+        if (!cancelled) {
+          setBook(data);
+          setError(null);
+          setLoadedId(id);
+        }
       } catch (err: any) {
         console.error("Book load error:", err);
         if (!cancelled) {
           setError(err?.message || "Failed to load book");
+          setLoadedId(id);
           toast.error(err?.message || "Failed to load book");
         }
-      } finally {
-        if (!cancelled) setLoading(false);
       }
     })();
 
